@@ -4,7 +4,7 @@
 
 char kingdom_name[31];
 int is_Game_Over = 0;
-int month = 1, year = 1326, people_amount = 3, food_amount = 12, action = 2;
+int month = 1, year = 1326, people_amount = 3, food_amount = 12, action = 2, books = 0, fishing_rod = 0, bandages = 0, axe = 0, pickaxe = 0, hoe = 0, wrench = 0, rifle = 0, silencer = 0, machineries = 0, chemical_x = 0, blueprints = 0, cooking_pot = 0, fuels = 0, enriched_uranium = 0, wood = 0, leather = 0, cotton = 0, iron = 0, stone = 0, coal = 0, sulfur = 0, copper = 0, silver = 0, glass = 0, gold = 0, bricks = 0, clay = 0, crude_oil = 0, uranium = 0;
 int famine = 0; //ranging from 0-100(enough food for everyone, everyone starving)
 int Invalid_Streak = 0;
 
