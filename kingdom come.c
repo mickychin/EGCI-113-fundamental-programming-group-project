@@ -6,11 +6,12 @@
 
 char kingdom_name[31];
 int is_Game_Over = 0;
-int month = 1, year = 1326, people_amount = 3, food_amount = 12, action = 4, total_months = 0, army_personnel = 0, at_war = 0, can_use_doctor = 0, chef_used = 0, mechanic_crafts = 0, factory_crafts = 0;
-int books = 0, fishing_rod = 0, bandages = 0, axe = 0, pickaxe = 0, hoe = 0, wrench = 0, rifle = 0, silencer = 0, machineries = 0, chemical_x = 0, blueprints = 0, cooking_pot = 0, fuels = 0, enriched_uranium = 0, wood = 0, leather = 0, cotton = 0, iron = 0, stone = 0, coal = 0, sulfur = 0, copper = 0, silver = 0, glass = 0, gold = 0, bricks = 0, clay = 0, crude_oil = 0, uranium = 0, smithing_table = 1; //materials & items
+int month = 1, year = 1326, people_amount = 3, food_amount = 25, action = 4, total_months = 0, army_personnel = 0, at_war = 0, can_use_doctor = 0, chef_used = 0, mechanic_crafts = 0, factory_crafts = 0;
+int books = 0, bandages = 0, axe = 0, pickaxe = 0, hoe = 0, wrench = 0, rifle = 0, silencer = 0, machineries = 0, chemical_x = 0, blueprints = 0, cooking_pot = 0, fuels = 0, enriched_uranium = 0, wood = 0, leather = 0, cotton = 0, iron = 0, stone = 0, coal = 0, sulfur = 0, copper = 0, silver = 0, glass = 0, gold = 0, bricks = 0, clay = 0, crude_oil = 0, uranium = 0, smithing_table = 1; //materials & items
+int res_culinary = 0, res_military = 0, res_armored = 0, res_aviation = 0, res_espionage = 0, res_engineering = 0, res_chemistry = 0, res_nuclear = 0; //research
 int famine = 0; //ranging from 0-100(enough food for everyone, everyone starving)
 int Invalid_Streak = 0;
-float army_str = 0, mood = 10.0;
+float army_str = 0, mood = 15.0;
 
 typedef struct
 {
@@ -22,7 +23,6 @@ Job miner = {1, 0};
 Job toolsmith = {0, 1};
 Job unemployed = {1,0};
 Job student = {0, 0};
-Job fisherman = {0, 0};
 Job doctor = {0, 0};
 Job farmer = {0, 0};
 Job builder = {0, 0};
@@ -58,6 +58,7 @@ void use_chef();
 void use_doctor();
 void show_items();
 void population_growth();
+void research_tech();
 
 int main()
 {
@@ -83,6 +84,7 @@ void take_input()
         else if(strcmp("job_list", inp) == 0) show_job_list();
         else if(strcmp("assign_job", inp) == 0) assign_job();
         else if(strcmp("craft", inp) == 0) craft_item();
+        else if(strcmp("research", inp) == 0) research_tech();
         else if(strcmp("use_chef", inp) == 0) use_chef();
         else if(strcmp("use_doctor", inp) == 0) use_doctor();
         else if(strcmp("item", inp) == 0) show_items();
@@ -152,10 +154,10 @@ void next_month()
     printf("A month has passes...\n");
     population_growth();
     //resources
-    wood += lumber.people * 30;
+    wood += lumber.people * 12i
     if(miner.people > 0)
     {
-        stone += miner.people * 20;
+        stone += miner.people * 8;
         iron += miner.people * 5;
         coal += miner.people * 5;
         copper += miner.people * 3;
@@ -163,31 +165,14 @@ void next_month()
         gold += miner.people * 1;
         uranium += (rand() % (miner.people + 1));
     }
-    food_amount += farmer.people * 5;
+    food_amount += farmer.people * 10;
     cotton += farmer.people * 4;
     leather += butcher.people * 4;
     clay += builder.people * 5;
     bricks += builder.people * 4;
     glass += builder.people * 3;
     crude_oil += factory_labor.people * 4;
-    for(int i = 0; i < fisherman.people; i++)
-    {
-        food_amount += (rand() % 5) + 3; //3-7 random food
-    }
-
-    if(total_months % 2 == 0) //every 2 months engineer will produce sulfur (2 per engineer)
-    {
-        sulfur += engineer.people * 2;
-    }
-    //army
-    army_str += soldier.people * 0.5;
-    army_personnel += soldier.people * 1;
-
-    army_str += tank_commander.people * 3.0;
-    army_personnel += tank_commander.people * 1;
-
-    army_str += pilot.people * 2.0;
-    army_personnel += pilot.people * 1;
+    sulfur += engineer.people * 3;
 
     for(int i = 0; i < secret_agent.people; i++)
     {
@@ -211,9 +196,6 @@ void next_month()
         }
     }
     //food
-    food_amount -= people_amount; // food calculation
-    if (food_amount < 0) food_amount = 0;
-
     if(food_amount < people_amount)
     {
         //starvation
@@ -221,9 +203,12 @@ void next_month()
     }
     else if(famine > 0)
     {
-        famine -= 10; // slowly recover when there is enough food
+        famine -= 10;
         if(famine < 0) famine = 0;
     }
+
+    food_amount -= people_amount;
+    if (food_amount < 0) food_amount = 0;
     //civil war
     if(is_Game_Over == 0)
     {
@@ -255,10 +240,10 @@ void next_month()
 
 void famine_calculation()
 {
-    if (food_amount <= 0) famine += 100;
-    else if ((float)food_amount < (float)people_amount * 0.1) famine += 100;
-    else if ((float)food_amount < (float)people_amount * 0.5) famine += 50;
-    else if ((float)food_amount < (float)people_amount * 0.9) famine += 20;
+    if (food_amount <= 0) famine += 35;
+    else if ((float)food_amount < (float)people_amount * 0.1) famine += 35;
+    else if ((float)food_amount < (float)people_amount * 0.5) famine += 20;
+    else if ((float)food_amount < (float)people_amount * 0.9) famine += 10;
     // Cap famine at 100
     if (famine >= 100)
     {
@@ -277,24 +262,14 @@ void show_stat()
     printf("Food: %d\n", food_amount);
     printf("People: %d\n", people_amount);
     int counts[] = {
-        unemployed.people, toolsmith.people, student.people, fisherman.people,
-        doctor.people, lumber.people, miner.people, farmer.people,
-        builder.people, soldier.people, factory_labor.people, scientist.people,
-        chef.people, psychologist.people, engineer.people, mechanic.people,
-        researcher.people, nuclear_physicist.people, butcher.people,
-        secret_agent.people, tank_commander.people, pilot.people
+        unemployed.people, toolsmith.people, student.people, doctor.people, lumber.people, miner.people, farmer.people, builder.people, soldier.people, factory_labor.people, scientist.people, chef.people, psychologist.people, engineer.people, mechanic.people, researcher.people, nuclear_physicist.people, butcher.people, secret_agent.people, tank_commander.people, pilot.people
     };
     const char *names[] = {
-        "unemployed", "toolsmith", "student", "fisherman",
-        "doctor", "lumber", "miner", "farmer",
-        "builder", "soldier", "factory labor", "scientist",
-        "chef", "psychologist", "engineer", "mechanic",
-        "researcher", "nuclear physicist", "butcher",
-        "secret agent", "tank commander", "pilot"
+        "unemployed", "toolsmith", "student", "doctor", "lumber", "miner", "farmer", "builder", "soldier", "factory labor", "scientist", "chef", "psychologist", "engineer", "mechanic", "researcher", "nuclear physicist", "butcher", "secret agent", "tank commander", "pilot"
     };
 
     int first = 1;
-    for(int i = 0; i < 22; i++)
+    for(int i = 0; i < 21; i++)
     {
         if(counts[i] > 0)
         {
@@ -319,6 +294,7 @@ void show_command()
     printf(" - \"use_chef\" | use chef to multiply current food by 1.5 (1 action, once/month)\n");
     printf(" - \"use_doctor\" | recover army strength and personnel after a war\n");
     printf(" - \"item\" | show a list of all your materials and crafted items\n");
+    printf(" - \"research\" | unlock new jobs with a scientist (1 action)\n");
 }
 void show_items()
 {
@@ -328,35 +304,126 @@ void show_items()
     printf("Clay: %d | Bricks: %d | Glass: %d | Cotton: %d | Leather: %d\n", clay, bricks, glass, cotton, leather);
 
     printf("\n--- CRAFTED ITEMS & TOOLS ---\n");
-    printf("Smithing Table: %d | Books: %d | Fishing Rod: %d | Bandages: %d\n", toolsmith.tools, books, fishing_rod, bandages);
+    printf("Smithing Table: %d | Books: %d | Bandages: %d\n", toolsmith.tools, books, bandages);
     printf("Axe: %d | Pickaxe: %d | Hoe: %d | Wrench: %d\n", axe, pickaxe, hoe, wrench);
     printf("Rifle: %d | Silencer: %d | Cooking Pot: %d | Blueprints: %d\n", rifle, silencer, cooking_pot, blueprints);
     printf("Machineries: %d | Fuels: %d | Chemical X: %d | Enriched Uranium: %d\n", machineries, fuels, chemical_x, enriched_uranium);
 }
 void show_job_list()
 {
-    printf("\"Toolsmith\" : Make tool per action(per person). ex 2 tool smith  x 2 action = 4 tool. (%d)\n", toolsmith.people);
-    printf("\"Student\" : Studies to advance into specialized roles. (%d)\n", student.people);
-    printf("\"Fisherman\" : Catches fish to supply food every month. (%d)\n", fisherman.people);
-    printf("\"Doctor\" : Recovers army strength and personnel after a war. (%d)\n", doctor.people);
-    printf("\"Lumber\" : Cuts wood every month. (%d)\n", lumber.people);
-    printf("\"Miner\" : Mines stone and ores every month. (%d)\n", miner.people);
-    printf("\"Farmer\" : Grows food and cotton every month. (%d)\n", farmer.people);
-    printf("\"Builder\" : Produces clay, bricks, and glass every month. (%d)\n", builder.people);
-    printf("\"Soldier\" : Increases army strength and personnel. (%d)\n", soldier.people);
-    printf("\"Factory Labor\" : Produces crude oil and crafts advanced chemicals. (%d)\n", factory_labor.people);
-    printf("\"Scientist\" : Increases army strength every 2 months. (%d)\n", scientist.people);
-    printf("\"Chef\" : Multiplies current food by 1.5 using 1 action. (%d)\n", chef.people);
-    printf("\"Psychologist\" : Increases overall mood every month. (%d)\n", psychologist.people);
-    printf("\"Engineer\" : Generates sulfur every 2 months. (%d)\n", engineer.people);
-    printf("\"Mechanic\" : Crafts machineries up to 2 times a month. (%d)\n", mechanic.people);
-    printf("\"Researcher\" : Increases army strength every 2 months. (%d)\n", researcher.people);
-    printf("\"Nuclear Physicist\" : Massively increases army strength every 8 months. (%d)\n", nuclear_physicist.people);
-    printf("\"Butcher\" : Produces leather every month. (%d)\n", butcher.people);
-    printf("\"Secret Agent\" : Increases army strength every month. (%d)\n", secret_agent.people);
-    printf("\"Tank Commander\" : Heavily increases army strength and personnel. (%d)\n", tank_commander.people);
-    printf("\"Pilot\" : Increases army strength and personnel from the skies. (%d)\n", pilot.people);
+    printf("\"Toolsmith\" : Craft tools and basic equipment. [Upgrade: Unemployed + Smithing Table] (%d)\n", toolsmith.people);
+    printf("\"Student\" : Studies to advance into specialized roles. [Upgrade: Unemployed + Books] (%d)\n", student.people);
+    printf("\"Doctor\" : Recovers army strength and personnel after a war. [Upgrade: Unemployed + Bandages] (%d)\n", doctor.people);
+    printf("\"Lumber\" : Cuts 30 wood every month. [Upgrade: Unemployed + Axe] (%d)\n", lumber.people);
+    printf("\"Miner\" : Mines stone and ores every month. [Upgrade: Unemployed + Pickaxe] (%d)\n", miner.people);
+    printf("\"Farmer\" : Grows 5 food and 4 cotton every month. [Upgrade: Unemployed + Hoe] (%d)\n", farmer.people);
+    printf("\"Builder\" : Produces clay, bricks, and glass every month. [Upgrade: Unemployed + Wrench] (%d)\n", builder.people);
+    printf("\"Soldier\" : Grants +0.5 army strength and +1 personnel once when assigned. [Upgrade: Unemployed + Rifle + Military Research] (%d)\n", soldier.people);
+    printf("\"Factory Labor\" : Produces crude oil and crafts advanced chemicals. [Upgrade: Unemployed + Machineries] (%d)\n", factory_labor.people);
+    printf("\"Scientist\" : Increases army strength by 3 every 2 months and unlocks research. [Upgrade: Unemployed + Blueprints] (%d)\n", scientist.people);
+    printf("\"Chef\" : Multiplies current food by 1.5 using 1 action. [Upgrade: Unemployed + Cooking Pot + Culinary Research] (%d)\n", chef.people);
+    printf("\"Psychologist\" : Increases overall mood by 0.5 every month. [Upgrade: Student + Books] (%d)\n", psychologist.people);
+    printf("\"Engineer\" : Generates 2 sulfur every 2 months. [Upgrade: Builder + Blueprints + Engineering Research] (%d)\n", engineer.people);
+    printf("\"Mechanic\" : Crafts machineries up to 2 times a month. [Upgrade: Builder + Wrench] (%d)\n", mechanic.people);
+    printf("\"Researcher\" : Increases army strength by 2-5 every 2 months. [Upgrade: Scientist + Chemical X + Chemistry Research] (%d)\n", researcher.people);
+    printf("\"Nuclear Physicist\" : Increases army strength by 2-16 every 8 months. [Upgrade: Scientist + Enriched Uranium + Nuclear Research] (%d)\n", nuclear_physicist.people);
+    printf("\"Butcher\" : Produces 4 leather every month. [Upgrade: Farmer + Axe] (%d)\n", butcher.people);
+    printf("\"Secret Agent\" : Increases army strength by 2-3 every month. [Upgrade: Soldier + Silencer + Espionage Research] (%d)\n", secret_agent.people);
+    printf("\"Tank Commander\" : Grants +3 army strength and +1 personnel once when assigned. [Upgrade: Soldier + Machineries + Armored Research] (%d)\n", tank_commander.people);
+    printf("\"Pilot\" : Grants +2 army strength and +1 personnel once when assigned. [Upgrade: Soldier + Fuels + Aviation Research] (%d)\n", pilot.people);
     printf("\"Unemployed\" : This is you. (%d)\n", unemployed.people);
+}
+
+void research_tech()
+{
+    if(action <= 0)
+    {
+        printf("Not enough action!\n");
+        return;
+    }
+    if(scientist.people <= 0)
+    {
+        printf("Requires at least 1 Scientist to conduct research!\n");
+        return;
+    }
+
+    char inp[31];
+    printf("\n--- RESEARCH MENU (Cost: 1 Action) ---\n");
+    printf(" - \"culinary\"    | Unlocks Chef [%s] (Requires: 5 Food, 5 Wood)\n", res_culinary ? "UNLOCKED" : "LOCKED");
+    printf(" - \"military\"    | Unlocks Soldier [%s] (Requires: 5 Iron, 5 Wood)\n", res_military ? "UNLOCKED" : "LOCKED");
+    printf(" - \"engineering\" | Unlocks Engineer [%s] (Requires: 5 Iron, 5 Copper)\n", res_engineering ? "UNLOCKED" : "LOCKED");
+    printf(" - \"espionage\"   | Unlocks Secret Agent [%s] (Requires: 5 Silver, 5 Cotton)\n", res_espionage ? "UNLOCKED" : "LOCKED");
+    printf(" - \"armored\"     | Unlocks Tank Commander [%s] (Requires: 5 Iron, 5 Coal)\n", res_armored ? "UNLOCKED" : "LOCKED");
+    printf(" - \"aviation\"    | Unlocks Pilot [%s] (Requires: 5 Copper, 5 Glass)\n", res_aviation ? "UNLOCKED" : "LOCKED");
+    printf(" - \"chemistry\"   | Unlocks Researcher [%s] (Requires: 5 Sulfur, 5 Glass)\n", res_chemistry ? "UNLOCKED" : "LOCKED");
+    printf(" - \"nuclear\"     | Unlocks Nuclear Physicist [%s] (Requires: 1 Uranium, 5 Gold)\n", res_nuclear ? "UNLOCKED" : "LOCKED");
+    printf("Research topic (or \"exit\"): ");
+
+    scanf(" %30[^\n]", inp);
+    str_tolower(inp);
+
+    if(strcmp("exit", inp) == 0) return;
+
+    if(strcmp("culinary", inp) == 0)
+    {
+        if(res_culinary) { printf("Already researched!\n"); return; }
+        if(food_amount < 5 || wood < 5) { printf("Not enough resources (need 5 food, 5 wood)!\n"); return; }
+        food_amount -= 5; wood -= 5; res_culinary = 1; action--;
+        printf("Researched Culinary! Chef is now unlocked. (Actions left: %d)\n", action);
+    }
+    else if(strcmp("military", inp) == 0)
+    {
+        if(res_military) { printf("Already researched!\n"); return; }
+        if(iron < 5 || wood < 5) { printf("Not enough resources (need 5 iron, 5 wood)!\n"); return; }
+        iron -= 5; wood -= 5; res_military = 1; action--;
+        printf("Researched Military! Soldier is now unlocked. (Actions left: %d)\n", action);
+    }
+    else if(strcmp("engineering", inp) == 0)
+    {
+        if(res_engineering) { printf("Already researched!\n"); return; }
+        if(iron < 5 || copper < 5) { printf("Not enough resources (need 5 iron, 5 copper)!\n"); return; }
+        iron -= 5; copper -= 5; res_engineering = 1; action--;
+        printf("Researched Engineering! Engineer is now unlocked. (Actions left: %d)\n", action);
+    }
+    else if(strcmp("espionage", inp) == 0)
+    {
+        if(res_espionage) { printf("Already researched!\n"); return; }
+        if(silver < 5 || cotton < 5) { printf("Not enough resources (need 5 silver, 5 cotton)!\n"); return; }
+        silver -= 5; cotton -= 5; res_espionage = 1; action--;
+        printf("Researched Espionage! Secret Agent is now unlocked. (Actions left: %d)\n", action);
+    }
+    else if(strcmp("armored", inp) == 0)
+    {
+        if(res_armored) { printf("Already researched!\n"); return; }
+        if(iron < 10 || coal < 5) { printf("Not enough resources (need 5 iron, 5 coal)!\n"); return; }
+        iron -= 5; coal -= 5; res_armored = 1; action--;
+        printf("Researched Armored Warfare! Tank Commander is now unlocked. (Actions left: %d)\n", action);
+    }
+    else if(strcmp("aviation", inp) == 0)
+    {
+        if(res_aviation) { printf("Already researched!\n"); return; }
+        if(copper < 5 || glass < 5) { printf("Not enough resources (need 5 copper, 5 glass)!\n"); return; }
+        copper -= 5; glass -= 5; res_aviation = 1; action--;
+        printf("Researched Aviation! Pilot is now unlocked. (Actions left: %d)\n", action);
+    }
+    else if(strcmp("chemistry", inp) == 0)
+    {
+        if(res_chemistry) { printf("Already researched!\n"); return; }
+        if(sulfur < 5 || glass < 5) { printf("Not enough resources (need 5 sulfur, 5 glass)!\n"); return; }
+        sulfur -= 5; glass -= 5; res_chemistry = 1; action--;
+        printf("Researched Walter White! Researcher is now unlocked. (Actions left: %d)\n", action);
+    }
+    else if(strcmp("nuclear", inp) == 0)
+    {
+        if(res_nuclear) { printf("Already researched!\n"); return; }
+        if(uranium < 3 || gold < 5) { printf("Not enough resources (need 1 uranium, 5 gold)!\n"); return; }
+        uranium -= 1; gold -= 5; res_nuclear = 1; action--;
+        printf("Nuke incoming! Nuclear Physicist is now unlocked. (Actions left: %d)\n", action);
+    }
+    else
+    {
+        printf("Invalid research topic!\n");
+    }
 }
 
 void assign_job()
@@ -397,12 +464,6 @@ void assign_job()
             to_people = &student.people;
             req_item = &books;
         }
-        else if(strcmp("fisherman", inp) == 0)
-        {
-            from_people = &unemployed.people;
-            to_people = &fisherman.people;
-            req_item = &fishing_rod;
-        }
         else if(strcmp("doctor", inp) == 0)
         {
             from_people = &unemployed.people;
@@ -435,6 +496,7 @@ void assign_job()
         }
         else if(strcmp("soldier", inp) == 0)
         {
+            if(!res_military) { printf("Requires Military research first!\n"); continue; }
             from_people = &unemployed.people;
             to_people = &soldier.people;
             req_item = &rifle;
@@ -453,6 +515,7 @@ void assign_job()
         }
         else if(strcmp("chef", inp) == 0)
         {
+            if(!res_culinary) { printf("Requires Culinary research first!\n"); continue; }
             from_people = &unemployed.people;
             to_people = &chef.people;
             req_item = &cooking_pot;
@@ -465,6 +528,7 @@ void assign_job()
         }
         else if(strcmp("engineer", inp) == 0)
         {
+            if(!res_engineering) { printf("Requires Engineering research first!\n"); continue; }
             from_people = &builder.people;
             to_people = &engineer.people;
             req_item = &blueprints;
@@ -477,12 +541,14 @@ void assign_job()
         }
         else if(strcmp("researcher", inp) == 0)
         {
+            if(!res_chemistry) { printf("Requires Chemistry research first!\n"); continue; }
             from_people = &scientist.people;
             to_people = &researcher.people;
             req_item = &chemical_x;
         }
         else if(strcmp("nuclear physicist", inp) == 0)
         {
+            if(!res_nuclear) { printf("Requires Nuclear research first!\n"); continue; }
             from_people = &scientist.people;
             to_people = &nuclear_physicist.people;
             req_item = &enriched_uranium;
@@ -495,18 +561,21 @@ void assign_job()
         }
         else if(strcmp("secret agent", inp) == 0)
         {
+            if(!res_espionage) { printf("Requires Espionage research first!\n"); continue; }
             from_people = &soldier.people;
             to_people = &secret_agent.people;
             req_item = &silencer;
         }
         else if(strcmp("tank commander", inp) == 0)
         {
+            if(!res_armored) { printf("Requires Armored research first!\n"); continue; }
             from_people = &soldier.people;
             to_people = &tank_commander.people;
             req_item = &machineries;
         }
         else if(strcmp("pilot", inp) == 0)
         {
+            if(!res_aviation) { printf("Requires Aviation research first!\n"); continue; }
             from_people = &soldier.people;
             to_people = &pilot.people;
             req_item = &fuels;
@@ -541,6 +610,23 @@ void assign_job()
     *from_people -= amount;
     *req_item -= amount;
     *to_people += amount;
+
+    if(strcmp("soldier", inp) == 0)
+    {
+        army_str += amount * 0.5;
+        army_personnel += amount * 1;
+    }
+    else if(strcmp("tank commander", inp) == 0)
+    {
+        army_str += amount * 3.0;
+        army_personnel += amount * 1;
+    }
+    else if(strcmp("pilot", inp) == 0)
+    {
+        army_str += amount * 2.0;
+        army_personnel += amount * 1;
+    }
+
     action--;
     printf("Assigned %d people to %s! (Actions left: %d)\n", amount, inp, action);
 }
@@ -561,24 +647,16 @@ void resolve_war(const char *enemy_name, float enemy_str, int enemy_personnel, i
         army_personnel=army_personnel-enemy_personnel;
         // Transfer people that isn't in the army
         int *capturable_jobs[] = {
-            &unemployed.people, &toolsmith.people, &student.people, &fisherman.people,
-            &doctor.people, &lumber.people, &miner.people, &farmer.people,
-            &builder.people, &factory_labor.people, &scientist.people, &chef.people,
-            &psychologist.people, &engineer.people, &mechanic.people, &researcher.people,
-            &nuclear_physicist.people, &butcher.people, &secret_agent.people
+            &unemployed.people, &toolsmith.people, &student.people, &doctor.people, &lumber.people, &miner.people, &farmer.people, &builder.people, &factory_labor.people, &scientist.people, &chef.people, &psychologist.people, &engineer.people, &mechanic.people, &researcher.people, &nuclear_physicist.people, &butcher.people, &secret_agent.people
         };
         const char *capturable_names[] = {
-            "Unemployed", "Toolsmith", "Student", "Fisherman",
-            "Doctor", "Lumber", "Miner", "Farmer",
-            "Builder", "Factory Labor", "Scientist", "Chef",
-            "Psychologist", "Engineer", "Mechanic", "Researcher",
-            "Nuclear Physicist", "Butcher", "Secret Agent"
+            "Unemployed", "Toolsmith", "Student", "Doctor", "Lumber", "Miner", "Farmer", "Builder", "Factory Labor", "Scientist", "Chef", "Psychologist", "Engineer", "Mechanic", "Researcher", "Nuclear Physicist", "Butcher", "Secret Agent"
         };
 
         int gained_total = 0;
         for(int i = 0; i < 19; i++)
         {
-            int captured = rand() % 3; //0 - 2 citizens per 
+            int captured = rand() % 3; //0 - 2 citizens per
             if(captured > 0)
             {
                 *capturable_jobs[i] += captured;
@@ -609,20 +687,10 @@ void civil_state()
     int traitors_needed = people_amount / 4; //1/4 citizen became a rebel
     if(traitors_needed < 1 && people_amount > 1) traitors_needed = 1;
     int *all_jobs[] = {
-        &unemployed.people, &toolsmith.people, &student.people, &fisherman.people,
-        &doctor.people, &lumber.people, &miner.people, &farmer.people,
-        &builder.people, &soldier.people, &factory_labor.people, &scientist.people,
-        &chef.people, &psychologist.people, &engineer.people, &mechanic.people,
-        &researcher.people, &nuclear_physicist.people, &butcher.people,
-        &secret_agent.people, &tank_commander.people, &pilot.people
+        &unemployed.people, &toolsmith.people, &student.people, &doctor.people, &lumber.people, &miner.people, &farmer.people, &builder.people, &soldier.people, &factory_labor.people, &scientist.people, &chef.people, &psychologist.people, &engineer.people, &mechanic.people, &researcher.people, &nuclear_physicist.people, &butcher.people, &secret_agent.people, &tank_commander.people, &pilot.people
     };
     const char *job_names[] = {
-        "Unemployed", "Toolsmith", "Student", "Fisherman",
-        "Doctor", "Lumber", "Miner", "Farmer",
-        "Builder", "Soldier", "Factory Labor", "Scientist",
-        "Chef", "Psychologist", "Engineer", "Mechanic",
-        "Researcher", "Nuclear Physicist", "Butcher",
-        "Secret Agent", "Tank Commander", "Pilot"
+        "Unemployed", "Toolsmith", "Student", "Doctor", "Lumber", "Miner", "Farmer", "Builder", "Soldier", "Factory Labor", "Scientist", "Chef", "Psychologist", "Engineer", "Mechanic", "Researcher", "Nuclear Physicist", "Butcher", "Secret Agent", "Tank Commander", "Pilot"
     };
     float rebel_str = 0;
     int rebel_personnel = 0;
@@ -631,7 +699,7 @@ void civil_state()
     while(switched < traitors_needed && safety < 500)
     {
         safety++;
-        int idx = rand() % 22;
+        int idx = rand() % 21;
         if(*all_jobs[idx] > 0)
         {
             (*all_jobs[idx])--;
@@ -639,9 +707,9 @@ void civil_state()
             switched++;
             printf(" - 1 %s switched sides to the Confederacy!\n", job_names[idx]);
 
-            if(idx == 9) { rebel_str += 0.5; rebel_personnel += 1; army_str -= 0.5; army_personnel -= 1; }
-            else if(idx == 20) { rebel_str += 3.0; rebel_personnel += 1; army_str -= 3.0; army_personnel -= 1; }
-            else if(idx == 21) { rebel_str += 2.0; rebel_personnel += 1; army_str -= 2.0; army_personnel -= 1; }
+            if(idx == 8) { rebel_str += 0.5; rebel_personnel += 1; army_str -= 0.5; army_personnel -= 1; }
+            else if(idx == 19) { rebel_str += 3.0; rebel_personnel += 1; army_str -= 3.0; army_personnel -= 1; }
+            else if(idx == 20) { rebel_str += 2.0; rebel_personnel += 1; army_str -= 2.0; army_personnel -= 1; }
             else { rebel_str += 1.0; }
         }
     }
@@ -686,7 +754,7 @@ void use_chef()
         printf("Not enough action!\n");
         return;
     }
-    food_amount = (int)(food_amount * 1.5);
+    food_amount = (int)(food_amount * 2.0);
     action--;
     chef_used = 1;
     printf("Chef have cooked your food. Current food is now %d. (Actions left: %d)\n", food_amount, action);
@@ -718,7 +786,7 @@ void craft_item()
     char inp[31];
     int amount;
     printf("\n--- CRAFTING MENU ---\n");
-    printf("[Toolsmith] books (wood, leather, cotton) | fishing rod (wood, cotton, iron) | bandages (cotton, wood) | axe (iron, wood) | pickaxe (iron, wood, stone) | hoe (iron, wood) | wrench (iron, coal) | rifle (iron, wood, sulfur) | silencer (iron, copper, cotton) | blueprints (gold, cotton, coal) | cooking pot (bricks, clay, copper) | fuels (crude oil, coal) | smithing table (wood, iron)\n");
+    printf("[Toolsmith] books (wood, leather, cotton) | bandages (cotton, wood) | axe (iron, wood) | pickaxe (iron, wood, stone) | hoe (iron, wood) | wrench (iron, coal) | rifle (iron, wood, sulfur) | silencer (iron, copper, cotton) | blueprints (gold, cotton, coal) | cooking pot (bricks, clay, copper) | fuels (crude oil, coal) | smithing table (wood, iron)\n");
     printf("[Mechanic - %d/2 left] machineries (iron, copper, coal)\n", 2 - mechanic_crafts);
     printf("[Factory Labor - %d/2 left] chemical x (silver, glass, sulfur) | enriched uranium (uranium, gold, glass)\n", 2 - factory_crafts);
     printf("Item to craft (or \"exit\"): ");
@@ -740,7 +808,7 @@ void craft_item()
     if(strcmp("machineries", inp) == 0)
     {
         if(mechanic.people <= 0) { printf("Requires a Mechanic!\n"); return; }
-        if(mechanic_crafts + amount > 2) { printf("Mechanic can only craft %d more time(s) this month!\n", 2 - mechanic_crafts); return; }
+        if(mechanic_crafts + amount > 5) { printf("Mechanic can only craft %d more time(s) this month!\n", 2 - mechanic_crafts); return; }
         if(iron < amount || copper < amount || coal < amount) { printf("Not enough materials (need %d iron, %d copper, %d coal)!\n", amount, amount, amount); return; }
         iron -= amount; copper -= amount; coal -= amount;
         machineries += amount;
@@ -753,7 +821,7 @@ void craft_item()
     if(strcmp("chemical x", inp) == 0)
     {
         if(factory_labor.people <= 0) { printf("Requires Factory Labor!\n"); return; }
-        if(factory_crafts + amount > 2) { printf("Factory Labor can only craft %d more time(s) this month!\n", 2 - factory_crafts); return; }
+        if(factory_crafts + amount > 5) { printf("Factory Labor can only craft %d more time(s) this month!\n", 2 - factory_crafts); return; }
         if(silver < amount || glass < amount || sulfur < amount) { printf("Not enough materials (need %d silver, %d glass, %d sulfur)!\n", amount, amount, amount); return; }
         silver -= amount; glass -= amount; sulfur -= amount;
         chemical_x += amount;
@@ -784,11 +852,6 @@ void craft_item()
     {
         wood -= amount; leather -= amount; cotton -= amount; books += amount; action--;
         printf("Crafted %d Books! (Actions left: %d)\n", amount, action);
-    }
-    else if(strcmp("fishing rod", inp) == 0 && wood >= amount && cotton >= amount && iron >= amount)
-    {
-        wood -= amount; cotton -= amount; iron -= amount; fishing_rod += amount; action--;
-        printf("Crafted %d Fishing Rod! (Actions left: %d)\n", amount, action);
     }
     else if(strcmp("bandages", inp) == 0 && cotton >= amount && wood >= amount)
     {
