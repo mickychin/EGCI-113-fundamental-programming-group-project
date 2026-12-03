@@ -263,6 +263,7 @@ void show_stat()
     printf("Action: %d\n", action);
     printf("Food: %d\n", food_amount);
     printf("People: %d\n", people_amount);
+    printf("(");
     int counts[] = {
         unemployed.people, toolsmith.people, student.people, doctor.people, lumber.people, miner.people, farmer.people, builder.people, soldier.people, factory_labor.people, scientist.people, chef.people, psychologist.people, engineer.people, mechanic.people, researcher.people, nuclear_physicist.people, butcher.people, secret_agent.people, tank_commander.people, pilot.people
     };
@@ -316,7 +317,7 @@ void show_job_list()
 {
     printf("\n--- JOB ---\n");
     printf("\"Toolsmith\" : Craft tools and basic equipment. [Upgrade: Unemployed + Smithing Table] (%d)\n", toolsmith.people);
-    printf("\"Lumber\" : Cuts 30 wood every month. [Upgrade: Unemployed + Axe] (%d)\n", lumber.people);
+    printf("\"Lumber\" : Cuts 12 wood every month. [Upgrade: Unemployed + Axe] (%d)\n", lumber.people);
     printf("\"Miner\" : Mines stone and ores every month. [Upgrade: Unemployed + Pickaxe] (%d)\n", miner.people);
     printf("\"Farmer\" : Grows 5 food and 4 cotton every month. [Upgrade: Unemployed + Hoe] (%d)\n", farmer.people);
     printf("\"Builder\" : Produces clay, bricks, and glass every month. [Upgrade: Unemployed + Wrench] (%d)\n", builder.people);
