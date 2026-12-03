@@ -154,7 +154,7 @@ void next_month()
     printf("A month has passes...\n");
     population_growth();
     //resources
-    wood += lumber.people * 12i
+    wood += lumber.people * 12i;
     if(miner.people > 0)
     {
         stone += miner.people * 8;
