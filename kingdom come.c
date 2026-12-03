@@ -76,6 +76,7 @@ void take_input()
     char inp[31];
     while(is_Game_Over == 0)
     {
+        printf("\ninput :");
         scanf("%s", inp);
         str_tolower(inp);
         if(strcmp("stat", inp) == 0) show_stat();
@@ -90,9 +91,9 @@ void take_input()
         else if(strcmp("item", inp) == 0) show_items();
         else
         {
-            printf("Invalid command, try again!\n");
+            printf("Invalid command, try again! (x%d)\n", Invalid_Streak+1);
             Invalid_Streak++;
-            if(Invalid_Streak > 5)
+            if(Invalid_Streak >= 5)
             {
                 printf("Need help? try typing \"help\"\n");
                 Invalid_Streak = 0;
@@ -154,7 +155,7 @@ void next_month()
     printf("A month has passes...\n");
     population_growth();
     //resources
-    wood += lumber.people * 12i;
+    wood += lumber.people * 12;
     if(miner.people > 0)
     {
         stone += miner.people * 8;
@@ -255,6 +256,7 @@ void famine_calculation()
 
 void show_stat()
 {
+    printf("\n--- STATUS ---\n");
     printf("it's %s 1st %d AD\n", get_Month_Name(month), year);
     printf("Status: None\n");
     printf("Mood: %.1f\n", mood);
@@ -284,6 +286,7 @@ void show_stat()
 
 void show_command()
 {
+    printf("\n--- COMMAND ---\n");
     printf("Here are list of action you can do:\n");
     printf(" - \"stat\" | check year, status, action, people, and food.\n");
     printf(" - \"help\" | show a list of command you can use\n");
@@ -291,8 +294,8 @@ void show_command()
     printf(" - \"job_list\" | show a list of job\n");
     printf(" - \"assign_job\" | assign unemployed(if able) to a job (1 action)\n");
     printf(" - \"craft\" | craft tools, machineries, or chemicals\n");
-    printf(" - \"use_chef\" | use chef to multiply current food by 1.5 (1 action, once/month)\n");
-    printf(" - \"use_doctor\" | recover army strength and personnel after a war\n");
+    if(chef.people > 0) printf(" - \"use_chef\" | use chef to mult>ply current food by 1.5 (1 action, once/month)\n");
+    if(doctor.people > 0) printf(" - \"use_doctor\" | recover army strength and personnel after a war\n");
     printf(" - \"item\" | show a list of all your materials and crafted items\n");
     printf(" - \"research\" | unlock new jobs with a scientist (1 action)\n");
 }
@@ -311,26 +314,27 @@ void show_items()
 }
 void show_job_list()
 {
+    printf("\n--- JOB ---\n");
     printf("\"Toolsmith\" : Craft tools and basic equipment. [Upgrade: Unemployed + Smithing Table] (%d)\n", toolsmith.people);
-    printf("\"Student\" : Studies to advance into specialized roles. [Upgrade: Unemployed + Books] (%d)\n", student.people);
-    printf("\"Doctor\" : Recovers army strength and personnel after a war. [Upgrade: Unemployed + Bandages] (%d)\n", doctor.people);
     printf("\"Lumber\" : Cuts 30 wood every month. [Upgrade: Unemployed + Axe] (%d)\n", lumber.people);
     printf("\"Miner\" : Mines stone and ores every month. [Upgrade: Unemployed + Pickaxe] (%d)\n", miner.people);
     printf("\"Farmer\" : Grows 5 food and 4 cotton every month. [Upgrade: Unemployed + Hoe] (%d)\n", farmer.people);
     printf("\"Builder\" : Produces clay, bricks, and glass every month. [Upgrade: Unemployed + Wrench] (%d)\n", builder.people);
-    printf("\"Soldier\" : Grants +0.5 army strength and +1 personnel once when assigned. [Upgrade: Unemployed + Rifle + Military Research] (%d)\n", soldier.people);
+    if (res_military) printf("\"Soldier\" : Grants +0.5 army strength and +1 personnel once when assigned. [Upgrade: Unemployed + Rifle + Military Research] (%d)\n", soldier.people);
     printf("\"Factory Labor\" : Produces crude oil and crafts advanced chemicals. [Upgrade: Unemployed + Machineries] (%d)\n", factory_labor.people);
+    printf("\"Butcher\" : Produces 4 leather every month. [Upgrade: Farmer + Axe] (%d)\n", butcher.people);
+    printf("\"Student\" : Studies to advance into specialized roles. [Upgrade: Unemployed + Books] (%d)\n", student.people);
+    printf("\"Doctor\" : Recovers army strength and personnel after a war. [Upgrade: Unemployed + Bandages] (%d)\n", doctor.people);
     printf("\"Scientist\" : Increases army strength by 3 every 2 months and unlocks research. [Upgrade: Unemployed + Blueprints] (%d)\n", scientist.people);
-    printf("\"Chef\" : Multiplies current food by 1.5 using 1 action. [Upgrade: Unemployed + Cooking Pot + Culinary Research] (%d)\n", chef.people);
+    if(res_culinary) printf("\"Chef\" : Multiplies current food by 1.5 using 1 action. [Upgrade: Unemployed + Cooking Pot + Culinary Research] (%d)\n", chef.people);
     printf("\"Psychologist\" : Increases overall mood by 0.5 every month. [Upgrade: Student + Books] (%d)\n", psychologist.people);
-    printf("\"Engineer\" : Generates 2 sulfur every 2 months. [Upgrade: Builder + Blueprints + Engineering Research] (%d)\n", engineer.people);
+    if (res_engineering) printf("\"Engineer\" : Generates 2 sulfur every 2 months. [Upgrade: Builder + Blueprints + Engineering Research] (%d)\n", engineer.people);
     printf("\"Mechanic\" : Crafts machineries up to 2 times a month. [Upgrade: Builder + Wrench] (%d)\n", mechanic.people);
     printf("\"Researcher\" : Increases army strength by 2-5 every 2 months. [Upgrade: Scientist + Chemical X + Chemistry Research] (%d)\n", researcher.people);
-    printf("\"Nuclear Physicist\" : Increases army strength by 2-16 every 8 months. [Upgrade: Scientist + Enriched Uranium + Nuclear Research] (%d)\n", nuclear_physicist.people);
-    printf("\"Butcher\" : Produces 4 leather every month. [Upgrade: Farmer + Axe] (%d)\n", butcher.people);
-    printf("\"Secret Agent\" : Increases army strength by 2-3 every month. [Upgrade: Soldier + Silencer + Espionage Research] (%d)\n", secret_agent.people);
-    printf("\"Tank Commander\" : Grants +3 army strength and +1 personnel once when assigned. [Upgrade: Soldier + Machineries + Armored Research] (%d)\n", tank_commander.people);
-    printf("\"Pilot\" : Grants +2 army strength and +1 personnel once when assigned. [Upgrade: Soldier + Fuels + Aviation Research] (%d)\n", pilot.people);
+    if (res_nuclear) printf("\"Nuclear Physicist\" : Increases army strength by 2-16 every 8 months. [Upgrade: Scientist + Enriched Uranium + Nuclear Research] (%d)\n", nuclear_physicist.people);
+    if (res_espionage) printf("\"Secret Agent\" : Increases army strength by 2-3 every month. [Upgrade: Soldier + Silencer + Espionage Research] (%d)\n", secret_agent.people);
+    if (res_armored) printf("\"Tank Commander\" : Grants +3 army strength and +1 personnel once when assigned. [Upgrade: Soldier + Machineries + Armored Research] (%d)\n", tank_commander.people);
+    if (res_aviation) printf("\"Pilot\" : Grants +2 army strength and +1 personnel once when assigned. [Upgrade: Soldier + Fuels + Aviation Research] (%d)\n", pilot.people);
     printf("\"Unemployed\" : This is you. (%d)\n", unemployed.people);
 }
 
@@ -435,7 +439,7 @@ void assign_job()
     }
 
     show_job_list();
-    printf("type \"exit\" to cancel this action anytime.\n");
+    printf("type \"exit\" to cancel this action anytime.\n\n");
 
     char inp[31];
     int amount;
@@ -450,6 +454,7 @@ void assign_job()
         str_tolower(inp);
         if(strcmp("exit", inp) == 0)
         {
+            printf("returning to main...\n");
             return;
         }
         else if(strcmp("toolsmith", inp) == 0)
